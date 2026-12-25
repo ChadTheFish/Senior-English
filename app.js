@@ -214,6 +214,16 @@
     return b;
   }
 
+  // The lesson that comes after this one in the list on the home page.
+  function lessonAfter(lesson) {
+    var inOrder = [];
+    window.GROUPS.forEach(function (g) {
+      LESSONS.forEach(function (l, i) { if (l.group === g.title && isOpen(i)) inOrder.push(l); });
+    });
+    var at = inOrder.indexOf(lesson);
+    return at < 0 ? null : inOrder[at + 1] || null;
+  }
+
   /* ---------- home page ---------- */
 
   function homePage() {
@@ -369,13 +379,15 @@
       done[lesson.id] = true;
       save("done", done);
       box.classList.add("done");
+      var after = lessonAfter(lesson);
       var heading = both("h2", { tabindex: "-1" }, "Well done!", "做得很好！");
       box.append(
         heading,
         both("p", {}, "You finished this lesson. Come back any time.", "你完成了这节课。欢迎随时再来练习。"),
         el("div", { class: "btns" },
+          after ? linkButton("big", "→", "Next lesson: " + after.title, "下一课：" + after.titleZh, "#/" + after.id) : null,
           button("quiet big", "↻", "Practice again", "再练一次", function () { box.classList.remove("done"); questions = shuffle(questions); ask(0, true); }),
-          linkButton("big", "", "Home", "回首页", "#/")));
+          linkButton("quiet big", "", "Home", "回首页", "#/")));
       heading.focus({ preventScroll: true });
       box.scrollIntoView({ block: "start" });
     }
